@@ -1,0 +1,40 @@
+#include <Arduino.h>
+
+/**
+ * SPIRIT BOX: MINIMAL SAFETY VERIFICATION SCRIPT
+ *
+ * PURPOSE:
+ * Use this script on the NEW Waveshare board before flashing the full app.
+ * It performs NO peripheral initialization and draws MINIMAL current.
+ *
+ * VERIFICATION:
+ * 1. Flash this script.
+ * 2. Open Serial Monitor (115200 baud).
+ * 3. If you see "--- HARDWARE SAFETY CHECK: OK ---" and the device remains
+ * cool, the chip and USB-Serial bridge are healthy.
+ */
+
+void setup() {
+  Serial.begin(115200);
+  delay(2000);
+
+  // Power Pins: Set to SAFE, confirmed states only.
+  // We explicitly avoid GPIO 42 (Audio) and GPIO 6 (Display) here
+  // to ensure zero thermal risk during first boot.
+
+  pinMode(17, OUTPUT);
+  digitalWrite(17, HIGH); // VBAT ALWAYS HIGH
+
+  Serial.println("\n\n--- HARDWARE SAFETY CHECK: OK ---");
+  Serial.println("Device is alive and communicating.");
+  Serial.println(
+      "Monitor temperature: if it feels cool to the touch, you are safe.");
+}
+
+void loop() {
+  static unsigned long lastMsg = 0;
+  if (millis() - lastMsg > 5000) {
+    lastMsg = millis();
+    Serial.println("Still alive... Temperature check recommended.");
+  }
+}
